@@ -13,15 +13,44 @@ import 'widgets/notations/entry_notations_section.dart';
 import 'widgets/activity/record_word_view_tracker.dart';
 import 'widgets/definition/structured_definition_card.dart';
 
-class WordDetailScreen extends ConsumerWidget {
+class WordDetailScreen extends ConsumerStatefulWidget {
   final int wordId;
 
   const WordDetailScreen({super.key, required this.wordId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final wordAsync = ref.watch(wordDetailProvider(wordId));
-    final isSaved = ref.watch(isBookmarkedProvider(wordId));
+  ConsumerState<WordDetailScreen> createState() => _WordDetailScreenState();
+}
+
+class _WordDetailScreenState extends ConsumerState<WordDetailScreen> {
+  final ScrollController _scrollController = ScrollController();
+  bool _showScrollToTop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    final shouldShow =
+        _scrollController.hasClients && _scrollController.offset > 300;
+    if (shouldShow != _showScrollToTop) {
+      setState(() => _showScrollToTop = shouldShow);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wordAsync = ref.watch(wordDetailProvider(widget.wordId));
+    final isSaved = ref.watch(isBookmarkedProvider(widget.wordId));
     final fontScale = ref.watch(fontScaleProvider);
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
@@ -80,7 +109,7 @@ class WordDetailScreen extends ConsumerWidget {
                             SnackBar(
                               content: Text(l10n.wordAndMeaningCopiedSnack),
                               behavior: SnackBarBehavior.floating,
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                             ),
                           );
                         },
@@ -107,6 +136,21 @@ class WordDetailScreen extends ConsumerWidget {
           const SizedBox(width: 8),
         ],
       ),
+      floatingActionButton: _showScrollToTop
+          ? FloatingActionButton.small(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                _scrollController.animateTo(
+                  0,
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutCubic,
+                );
+              },
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              child: const Icon(LucideIcons.arrowUp, size: 18),
+            )
+          : null,
       body: wordAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) =>
@@ -123,6 +167,7 @@ class WordDetailScreen extends ConsumerWidget {
           return RecordWordViewTracker(
             word: word,
             child: SingleChildScrollView(
+              controller: _scrollController,
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +222,7 @@ class WordDetailScreen extends ConsumerWidget {
                         : word.fullWord,
                     definition: word.definition,
                   ),
+                  const SizedBox(height: 48),
                 ],
               ),
             ),

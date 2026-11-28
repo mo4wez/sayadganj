@@ -35,6 +35,11 @@ class DefinitionParser {
     r'^ب[\u064B-\u065F\u0670]*چار\b',
   );
 
+  // Non-capturing lookahead so String.split() never injects extra fragments
+  static final RegExp _inlineSubHeadingSplitRegex = RegExp(
+    r'(?:(?<=[.۔؟!،,])|\s{2,})(?=[^\n.۔؟!:：\(\)\[\]"]{2,55}:(?!\s*["«”]))',
+  );
+
   static ParsedDefinition parse({
     required String headword,
     required String definition,
@@ -55,7 +60,7 @@ class DefinitionParser {
       }
     }
 
-    // 2. Extract leading letter-by-letter vocalization e.g. "(پْ. رُ. شَگْ)"
+    // 2. Extract leading letter-by-letter vocalization e.g. "(بَنْ. دَگْ)"
     String? phonetic;
     final phoneticMatch = _leadingPhoneticRegex.firstMatch(working);
     if (phoneticMatch != null) {
@@ -66,8 +71,8 @@ class DefinitionParser {
       }
     }
 
-    // 3. Split into top-level sentences (respecting quotes and parentheses)
-    final sentences = _splitTopLevelSentences(working);
+    // 3. Split into candidate segments
+    final segments = _splitSegments(working);
 
     final primaryBuffer = <String>[];
     final subEntries = <SubDefinitionEntry>[];
@@ -87,20 +92,22 @@ class DefinitionParser {
       }
     }
 
-    for (final sentence in sentences) {
-      final colonIdx = _findTopLevelColon(sentence);
+    for (final segment in segments) {
+      final colonIdx = _findTopLevelColon(segment);
 
-      if (colonIdx > 1 && colonIdx <= 60) {
-        final candidateTitle = sentence.substring(0, colonIdx).trim();
-        final candidateBody = sentence.substring(colonIdx + 1).trim();
+      if (colonIdx > 1 && colonIdx <= 80) {
+        final candidateTitle = segment.substring(0, colonIdx).trim();
+        final candidateBody = segment.substring(colonIdx + 1).trim();
 
         final isValidSubHeading =
             candidateBody.isNotEmpty &&
             !_seeAlsoStartRegex.hasMatch(candidateTitle) &&
-            !candidateTitle.contains('،') &&
             !candidateTitle.contains('؛') &&
             !candidateTitle.startsWith('”') &&
-            !candidateTitle.startsWith('"');
+            !candidateTitle.startsWith('"') &&
+            !candidateTitle.startsWith('بزاں') &&
+            !candidateTitle.startsWith('بتل') &&
+            candidateTitle.split(RegExp(r'\s+')).length <= 8;
 
         if (isValidSubHeading) {
           flushSubEntry();
@@ -111,32 +118,41 @@ class DefinitionParser {
       }
 
       if (currentTitle != null) {
-        currentBody.add(sentence);
+        currentBody.add(segment);
       } else {
-        primaryBuffer.add(sentence);
+        primaryBuffer.add(segment);
       }
     }
     flushSubEntry();
 
     final primaryMeaning = primaryBuffer.join(' ').trim();
 
+    // When sub-entries exist, only show genuine introductory meaning (never fall back to `working`)
+    final effectivePrimary = subEntries.isNotEmpty
+        ? (primaryMeaning.length > 220 ? '' : primaryMeaning)
+        : (primaryMeaning.isNotEmpty ? primaryMeaning : working);
+
     // 4. For long entries without sub-entries, group into 2-sentence paragraphs
     final narrativeParagraphs = <String>[];
-    if (subEntries.isEmpty && working.length >= 240 && sentences.length >= 3) {
-      for (int i = 0; i < sentences.length; i += 2) {
-        final end = (i + 2 < sentences.length) ? i + 2 : sentences.length;
-        narrativeParagraphs.add(sentences.sublist(i, end).join(' ').trim());
+    if (subEntries.isEmpty && working.length >= 240 && segments.length >= 3) {
+      for (int i = 0; i < segments.length; i += 2) {
+        final end = (i + 2 < segments.length)
+            ? i + 2
+            : sentencesEnd(i, segments.length);
+        narrativeParagraphs.add(segments.sublist(i, end).join(' ').trim());
       }
     }
 
     return ParsedDefinition(
       rawText: definition,
       phoneticSpelling: phonetic,
-      primaryMeaning: primaryMeaning.isNotEmpty ? primaryMeaning : working,
+      primaryMeaning: effectivePrimary,
       subEntries: subEntries,
       narrativeParagraphs: narrativeParagraphs,
     );
   }
+
+  static int sentencesEnd(int i, int total) => (i + 2 < total) ? i + 2 : total;
 
   static bool _matchesHeadword(String prefix, String headword) {
     final cleanPrefix = prefix
@@ -148,11 +164,10 @@ class DefinitionParser {
     return cleanPrefix == cleanHeadword;
   }
 
-  /// Finds the first ':' or '：' outside parentheses, braces, or quotation marks.
+  /// Finds the first ':' or '：' outside parentheses or braces.
   static int _findTopLevelColon(String text) {
     int parenDepth = 0;
     int braceDepth = 0;
-    bool inDoubleQuote = false;
 
     for (int i = 0; i < text.length; i++) {
       final ch = text[i];
@@ -164,29 +179,21 @@ class DefinitionParser {
         braceDepth++;
       } else if (ch == '}') {
         if (braceDepth > 0) braceDepth--;
-      } else if (ch == '”' || ch == '«') {
-        inDoubleQuote = true;
-      } else if (ch == '“' || ch == '»') {
-        inDoubleQuote = false;
-      } else if (ch == '"') {
-        inDoubleQuote = !inDoubleQuote;
       } else if ((ch == ':' || ch == '：') &&
           parenDepth == 0 &&
-          braceDepth == 0 &&
-          !inDoubleQuote) {
+          braceDepth == 0) {
         return i;
       }
     }
     return -1;
   }
 
-  /// Splits text at sentence boundaries (., ۔, ؟, !) outside quotes and brackets.
-  static List<String> _splitTopLevelSentences(String text) {
-    final results = <String>[];
+  /// Splits text at sentence terminators AND before inline "SubHeading:" blocks.
+  static List<String> _splitSegments(String text) {
+    final sentences = <String>[];
     final buffer = StringBuffer();
     int parenDepth = 0;
     int braceDepth = 0;
-    bool inQuote = false;
 
     for (int i = 0; i < text.length; i++) {
       final ch = text[i];
@@ -200,17 +207,10 @@ class DefinitionParser {
         braceDepth++;
       } else if (ch == '}') {
         if (braceDepth > 0) braceDepth--;
-      } else if (ch == '”' || ch == '«') {
-        inQuote = true;
-      } else if (ch == '“' || ch == '»') {
-        inQuote = false;
-      } else if (ch == '"') {
-        inQuote = !inQuote;
       }
 
       final isTerminator = ch == '.' || ch == '۔' || ch == '؟' || ch == '!';
-      if (isTerminator && parenDepth == 0 && braceDepth == 0 && !inQuote) {
-        // Consume any trailing closing quote immediately attached to punctuation
+      if (isTerminator && parenDepth == 0 && braceDepth == 0) {
         while (i + 1 < text.length &&
             (text[i + 1] == '“' ||
                 text[i + 1] == '”' ||
@@ -218,23 +218,30 @@ class DefinitionParser {
                 text[i + 1] == '»')) {
           i++;
           buffer.write(text[i]);
-          inQuote = false;
         }
 
-        final nextChar = (i + 1 < text.length) ? text[i + 1] : ' ';
-        if (nextChar == ' ' || nextChar == '\n' || i + 1 == text.length) {
-          final sentence = buffer.toString().trim();
-          if (sentence.isNotEmpty) {
-            results.add(sentence);
-          }
-          buffer.clear();
+        final sentence = buffer.toString().trim();
+        if (sentence.isNotEmpty) {
+          sentences.add(sentence);
         }
+        buffer.clear();
       }
     }
 
     final remainder = buffer.toString().trim();
     if (remainder.isNotEmpty) {
-      results.add(remainder);
+      sentences.add(remainder);
+    }
+
+    final results = <String>[];
+    for (final sentence in sentences) {
+      final parts = sentence.split(_inlineSubHeadingSplitRegex);
+      for (final part in parts) {
+        final cleaned = part.trim();
+        if (cleaned.isNotEmpty) {
+          results.add(cleaned);
+        }
+      }
     }
 
     return results;

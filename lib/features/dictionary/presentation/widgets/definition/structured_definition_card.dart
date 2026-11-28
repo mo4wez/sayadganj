@@ -26,14 +26,28 @@ class StructuredDefinitionCard extends StatefulWidget {
 
 class _StructuredDefinitionCardState extends State<StructuredDefinitionCard> {
   bool _showRawText = false;
+  bool _isExpandedAll = false;
   int? _selectedSubIndex;
+  final TextEditingController _filterController = TextEditingController();
+  String _filterQuery = '';
+
+  static const int _initialVisibleCount = 5;
+
+  @override
+  void dispose() {
+    _filterController.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant StructuredDefinitionCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.definition != widget.definition) {
       _showRawText = false;
+      _isExpandedAll = false;
       _selectedSubIndex = null;
+      _filterQuery = '';
+      _filterController.clear();
     }
   }
 
@@ -189,28 +203,114 @@ class _StructuredDefinitionCardState extends State<StructuredDefinitionCard> {
 
               // 3. Compound Idioms & Sub-entries (گالرد ءُ بن‌تہر)
               if (parsed.subEntries.isNotEmpty) ...[
-                const SizedBox(height: 18),
+                if (parsed.primaryMeaning.isNotEmpty)
+                  const SizedBox(height: 18),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(
-                      LucideIcons.listTree,
-                      size: 15,
-                      color: colorScheme.primary,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          LucideIcons.listTree,
+                          size: 15,
+                          color: colorScheme.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          l10n.compoundsAndSubEntriesCount(
+                            parsed.subEntries.length,
+                          ),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: colorScheme.primary,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      l10n.compoundsAndSubEntriesCount(
-                        parsed.subEntries.length,
+                    if (parsed.subEntries.length > _initialVisibleCount &&
+                        _selectedSubIndex == null &&
+                        _filterQuery.isEmpty)
+                      InkWell(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _isExpandedAll = !_isExpandedAll);
+                        },
+                        borderRadius: BorderRadius.circular(100),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.secondary,
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _isExpandedAll
+                                    ? LucideIcons.chevronsUp
+                                    : LucideIcons.chevronsDown,
+                                size: 13,
+                                color: colorScheme.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _isExpandedAll
+                                    ? '$_initialVisibleCount / ${parsed.subEntries.length}'
+                                    : l10n.allItemsCount(
+                                        parsed.subEntries.length,
+                                      ),
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  fontSize: 11.5,
+                                  color: colorScheme.primary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: colorScheme.primary,
-                      ),
-                    ),
                   ],
                 ),
 
+                // Inline filter search box for long entries (6+ compounds)
+                if (parsed.subEntries.length >= 6) ...[
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _filterController,
+                    onChanged: (val) => setState(() {
+                      _filterQuery = val.trim();
+                      if (_filterQuery.isNotEmpty) {
+                        _selectedSubIndex = null;
+                      }
+                    }),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurface,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: l10n.searchHint,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      prefixIcon: const Icon(LucideIcons.search, size: 16),
+                      suffixIcon: _filterQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(LucideIcons.x, size: 16),
+                              onPressed: () {
+                                _filterController.clear();
+                                setState(() => _filterQuery = '');
+                              },
+                            )
+                          : null,
+                    ),
+                  ),
+                ],
+
                 // Quick filter chips when there are 4 or more compounds
-                if (parsed.subEntries.length >= 4) ...[
+                if (parsed.subEntries.length >= 4 && _filterQuery.isEmpty) ...[
                   const SizedBox(height: 10),
                   SizedBox(
                     height: 34,
@@ -262,20 +362,71 @@ class _StructuredDefinitionCardState extends State<StructuredDefinitionCard> {
                 ],
 
                 const SizedBox(height: 12),
-                ...List.generate(parsed.subEntries.length, (index) {
-                  if (_selectedSubIndex != null && _selectedSubIndex != index) {
-                    return const SizedBox.shrink();
-                  }
+                Builder(
+                  builder: (context) {
+                    final indexedEntries = List.generate(
+                      parsed.subEntries.length,
+                      (i) => (index: i, entry: parsed.subEntries[i]),
+                    );
 
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: SubDefinitionTile(
-                      entry: parsed.subEntries[index],
-                      index: index,
-                      fontScale: widget.fontScale,
-                    ),
-                  );
-                }),
+                    final filtered = indexedEntries.where((item) {
+                      if (_selectedSubIndex != null) {
+                        return item.index == _selectedSubIndex;
+                      }
+                      if (_filterQuery.isNotEmpty) {
+                        return item.entry.title.contains(_filterQuery) ||
+                            item.entry.body.contains(_filterQuery);
+                      }
+                      return true;
+                    }).toList();
+
+                    final isCollapsed =
+                        !_isExpandedAll &&
+                        _selectedSubIndex == null &&
+                        _filterQuery.isEmpty &&
+                        filtered.length > _initialVisibleCount;
+
+                    final visible = isCollapsed
+                        ? filtered.take(_initialVisibleCount).toList()
+                        : filtered;
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ...visible.map(
+                          (item) => Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: SubDefinitionTile(
+                              entry: item.entry,
+                              index: item.index,
+                              fontScale: widget.fontScale,
+                            ),
+                          ),
+                        ),
+                        if (isCollapsed)
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _isExpandedAll = true);
+                            },
+                            icon: const Icon(
+                              LucideIcons.chevronsDown,
+                              size: 16,
+                            ),
+                            label: Text(
+                              l10n.allItemsCount(parsed.subEntries.length),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ],
             ],
           ],
