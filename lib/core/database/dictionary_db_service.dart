@@ -348,37 +348,60 @@ class DictionaryDbService {
         .replaceAll('_', r'\_');
   }
 
-  Future<WordEntry?> findWordByHeadword(String target) async {
+  static String _stripSoftMarks(String input) {
+    return input.replaceAll(RegExp(r'[\u0652\u200C★✷✪]'), '').trim();
+  }
+
+  Future<WordEntry?> findWordByHeadword(String target, {int? excludeId}) async {
     final cleaned = CrossReferenceParser.cleanTarget(target);
     if (cleaned.isEmpty) return null;
 
     final db = await database;
+    final idExclusion = excludeId != null ? ' AND id != ?' : '';
+    final idArgs = excludeId != null ? [excludeId] : <Object?>[];
 
     // 1. Exact match against vocalized or plain headword
     final exactRows = await db.query(
       'sayadganj',
-      where: 'TRIM(full_word_with_symbols) = ? OR TRIM(full_word) = ?',
-      whereArgs: [cleaned, cleaned],
+      where:
+          '(TRIM(full_word_with_symbols) = ? OR TRIM(full_word) = ?)$idExclusion',
+      whereArgs: [cleaned, cleaned, ...idArgs],
       limit: 1,
     );
     if (exactRows.isNotEmpty) {
       return WordEntry.fromMap(exactRows.first);
     }
 
-    // 2. Normalized match (strips diacritics, ZWNJ, symbols, and Arabic/Urdu variants)
+    // 2. Normalized match — fetch all homographs (e.g. زُرَت vs زُرت) and rank by diacritics
     final normalized = CrossReferenceParser.normalizeHeadword(cleaned);
     if (normalized.isEmpty) return null;
 
     final normalizedRows = await db.query(
       'sayadganj',
       where:
-          "REPLACE(TRIM(full_word), '\u200C', '') = ? "
-          "OR REPLACE(TRIM(full_word_with_symbols), '\u200C', '') = ?",
-      whereArgs: [normalized, normalized],
-      limit: 1,
+          "(REPLACE(TRIM(full_word), '\u200C', '') = ? "
+          "OR REPLACE(TRIM(full_word_with_symbols), '\u200C', '') = ?)$idExclusion",
+      whereArgs: [normalized, normalized, ...idArgs],
     );
+
     if (normalizedRows.isNotEmpty) {
-      return WordEntry.fromMap(normalizedRows.first);
+      final candidates = normalizedRows.map(WordEntry.fromMap).toList();
+      final targetSoft = _stripSoftMarks(cleaned);
+
+      candidates.sort((a, b) {
+        int score(WordEntry e) {
+          final vocalized = _stripSoftMarks(e.fullWordWithSymbols);
+          if (vocalized == targetSoft)
+            return 0; // Exact vowel match (زُرَت == زُرَت)
+          if (vocalized.contains(targetSoft)) return 1;
+          return 2; // Different vowelization fallback (زُرت)
+        }
+
+        final diff = score(a).compareTo(score(b));
+        return diff != 0 ? diff : a.id.compareTo(b.id);
+      });
+
+      return candidates.first;
     }
 
     final escaped = _escapeLike(normalized);
@@ -387,9 +410,10 @@ class DictionaryDbService {
     final prefixRows = await db.query(
       'sayadganj',
       where:
-          r"REPLACE(TRIM(full_word), '\u200C', '') LIKE ? ESCAPE '\' "
-          r"OR REPLACE(TRIM(full_word_with_symbols), '\u200C', '') LIKE ? ESCAPE '\'",
-      whereArgs: ['$escaped%', '$escaped%'],
+          r"(REPLACE(TRIM(full_word), '\u200C', '') LIKE ? ESCAPE '\' "
+          r"OR REPLACE(TRIM(full_word_with_symbols), '\u200C', '') LIKE ? ESCAPE '\')"
+          '$idExclusion',
+      whereArgs: ['$escaped%', '$escaped%', ...idArgs],
       orderBy: 'LENGTH(TRIM(full_word)) ASC',
       limit: 1,
     );
@@ -401,9 +425,10 @@ class DictionaryDbService {
     final containsRows = await db.query(
       'sayadganj',
       where:
-          r"REPLACE(full_word, '\u200C', '') LIKE ? ESCAPE '\' "
-          r"OR REPLACE(full_word_with_symbols, '\u200C', '') LIKE ? ESCAPE '\'",
-      whereArgs: ['%$escaped%', '%$escaped%'],
+          r"(REPLACE(full_word, '\u200C', '') LIKE ? ESCAPE '\' "
+          r"OR REPLACE(full_word_with_symbols, '\u200C', '') LIKE ? ESCAPE '\')"
+          '$idExclusion',
+      whereArgs: ['%$escaped%', '%$escaped%', ...idArgs],
       orderBy: 'LENGTH(TRIM(full_word)) ASC',
       limit: 1,
     );
