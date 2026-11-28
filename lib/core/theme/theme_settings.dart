@@ -94,7 +94,7 @@ enum BottomBarStyle {
   static BottomBarStyle fromId(String? id) {
     return BottomBarStyle.values.firstWhere(
       (item) => item.id == id,
-      orElse: () => BottomBarStyle.docked,
+      orElse: () => BottomBarStyle.floating,
     );
   }
 
@@ -119,7 +119,7 @@ class ThemeAppearanceState {
     this.isPureBlack = false,
     this.accentColor = AppAccentColor.teal,
     this.colorStyle = AppColorStyle.vivid,
-    this.bottomBarStyle = BottomBarStyle.docked,
+    this.bottomBarStyle = BottomBarStyle.floating,
   });
 
   ThemeAppearanceState copyWith({
