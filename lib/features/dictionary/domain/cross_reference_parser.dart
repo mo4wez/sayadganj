@@ -17,14 +17,19 @@ class CrossReferenceParser {
     r'[^\u0621-\u06D3\u06D5-\u06FF\u064B-\u065F\u06700-9\u06F0-\u06F9]+$',
   );
 
+  // Splits multiple referenced words separated by commas, semicolons, slashes, or Balochi/Persian "and" (ءُ / و)
+  static final RegExp _targetSplitRegex = RegExp(
+    r'\s*(?:[،,;؛/\\|]|\s+ء[\u064B-\u065F\u0670]*\s+|\s+و\s+)\s*',
+  );
+
   static final RegExp _seeAlsoRegex = RegExp(
     'ب[\\u064B-\\u065F\\u0670]*چار[\\s:：\\-–—]*(?:'
-    // 1. Closed quotes/brackets (including mismatched pairs like "جونگ》)
+    // 1. Closed quotes/brackets (e.g. بچار "بانجی ، بانجیگ" or mismatched "جونگ》)
     '[$_quoteChars]([^$_quoteChars\\n]+)[$_quoteChars]|'
-    // 2. Unclosed opening quote/bracket
-    '[$_quoteChars]([^$_quoteChars،؛:.!؟\\(\\)\\[\\]\\-–—\\n]+)|'
-    // 3. Unquoted single word right after بچار
-    '([^\\s$_quoteChars،؛:.!؟\\(\\)\\[\\]\\-–—/\\\\]+)'
+    // 2. Unclosed opening quote/bracket up to sentence end
+    '[$_quoteChars]([^$_quoteChars.:.!؟\\(\\)\\[\\]\\n]+)|'
+    // 3. Unquoted word or comma/conjunction-separated list up to sentence punctuation
+    '([^$_quoteChars.:.!؟\\(\\)\\[\\]\\n]+)'
     ')',
   );
 
@@ -42,11 +47,19 @@ class CrossReferenceParser {
     final results = <String>[];
 
     for (final match in matches) {
-      final raw = match.group(1) ?? match.group(2) ?? match.group(3) ?? '';
-      final cleaned = cleanTarget(raw);
+      final rawBlock = match.group(1) ?? match.group(2) ?? match.group(3) ?? '';
 
-      if (cleaned.isNotEmpty && !results.contains(cleaned)) {
-        results.add(cleaned);
+      // Split multi-word references (e.g. "بانجی ، بانجیگ" -> ["بانجی", "بانجیگ"])
+      final parts = rawBlock.split(_targetSplitRegex);
+
+      for (final part in parts) {
+        final cleaned = cleanTarget(part);
+        // Guard against long unquoted prose sentences accidentally captured
+        if (cleaned.isNotEmpty &&
+            cleaned.split(RegExp(r'\s+')).length <= 3 &&
+            !results.contains(cleaned)) {
+          results.add(cleaned);
+        }
       }
     }
 
