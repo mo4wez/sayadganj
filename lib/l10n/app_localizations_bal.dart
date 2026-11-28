@@ -707,4 +707,80 @@ class AppLocalizationsBal extends AppLocalizations {
 
   @override
   String get discoveryPastWeekWordsSubtitle => '۷ روچ ءِ گچین کتگیں گال';
+
+  @override
+  String get notationCategoryLanguage => 'زبان';
+
+  @override
+  String get notationCategoryAbbreviation => 'گْونڈگال';
+
+  @override
+  String get notationCategorySource => 'بُنزہ ءُ وانگی';
+
+  @override
+  String get notationCategorySymbol => 'ٹِک ءُ نشانی';
+
+  @override
+  String get notationLangEnglish => 'انگریزی';
+
+  @override
+  String get notationLangPersian => 'پارسی';
+
+  @override
+  String get notationLangPahlavi => 'پھلوی';
+
+  @override
+  String get notationLangAvestan => 'اوستا';
+
+  @override
+  String get notationLangSanskrit => 'سنسکرت';
+
+  @override
+  String get notationLangSindhi => 'سندی';
+
+  @override
+  String get notationLangGilaki => 'گیلککی';
+
+  @override
+  String get notationLangOldPersian => 'فارسی باستان';
+
+  @override
+  String get notationLangHindi => 'ھندی';
+
+  @override
+  String get notationAbbrLike => 'انچوش کہ';
+
+  @override
+  String get notationAbbrBc => 'پیش چہ کرستانی';
+
+  @override
+  String get notationAbbrCm => 'سنٹی میٹر';
+
+  @override
+  String get notationAbbrProverb => 'بَتَل';
+
+  @override
+  String get notationSourceBorhanQate => 'برھان قطع: محمد حسین بن خلف تبریزی';
+
+  @override
+  String get notationSourceSogdian => 'سفدی';
+
+  @override
+  String get notationSourceShirazi =>
+      'گِسی زبان گال کہ چہ ”فرھنگ عامیانہ شیراز“ ءَ حسین امداد ءِ وانگی ”شیراز“ ءِ بزانت ءَ اِنت، زیرگ بوتگ';
+
+  @override
+  String get notationSourceTabari => 'طبری (واژنامہ طبری)';
+
+  @override
+  String get notationSymbolAddedWordEnd =>
+      'گیش کُرتگیں گال ءِ بزانتانی گُڈسر ءَ جنگ بوتگ۔';
+
+  @override
+  String get notationSymbolAddedMeaningStart =>
+      'گیش کرتگیں بزانتانی بنگیج ءَ کارمرز بوتگ۔';
+
+  @override
+  String get notationSymbolUndefinedBySayad =>
+      'ھماگال کہ سید ھاشمی ءَ نبشتگ اَنت بلے بزانت نبشتگ نہ کرتگ اَنت آیانی گُڈسر ءَ اے ٹِک جنگ بوتگ۔';
 }

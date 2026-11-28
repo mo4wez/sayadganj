@@ -81,7 +81,7 @@ class NotationInfoSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Text(
-                    notation.category.label,
+                    notation.category.localizedLabel(l10n),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: colorScheme.primary,
                     ),
@@ -99,7 +99,10 @@ class NotationInfoSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Text(notation.long, style: theme.textTheme.bodyLarge),
+            Text(
+              notation.localizedLong(l10n),
+              style: theme.textTheme.bodyLarge,
+            ),
             const SizedBox(height: 16),
             Align(
               alignment: AlignmentDirectional.centerEnd,

@@ -24,15 +24,21 @@ class AllNotationsSheet extends StatelessWidget {
 
     final groups = [
       (
-        NotationCategory.language.label,
+        NotationCategory.language.localizedLabel(l10n),
         DictionaryNotationRegistry.table1Languages,
       ),
       (
-        NotationCategory.abbreviation.label,
+        NotationCategory.abbreviation.localizedLabel(l10n),
         DictionaryNotationRegistry.table2General,
       ),
-      (NotationCategory.source.label, DictionaryNotationRegistry.table3Sources),
-      (NotationCategory.symbol.label, DictionaryNotationRegistry.table4Symbols),
+      (
+        NotationCategory.source.localizedLabel(l10n),
+        DictionaryNotationRegistry.table3Sources,
+      ),
+      (
+        NotationCategory.symbol.localizedLabel(l10n),
+        DictionaryNotationRegistry.table4Symbols,
+      ),
     ];
 
     return Container(
@@ -132,7 +138,7 @@ class AllNotationsSheet extends StatelessWidget {
                                     const SizedBox(width: 12),
                                     Expanded(
                                       child: Text(
-                                        items[i].long,
+                                        items[i].localizedLong(l10n),
                                         style: theme.textTheme.bodyMedium
                                             ?.copyWith(
                                               color: colorScheme.onSurface,

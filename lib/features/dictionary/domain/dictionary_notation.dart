@@ -1,17 +1,46 @@
-enum NotationCategory {
-  language('زبان'),
-  abbreviation('گْونڈگال'),
-  source('بُنزہ ءُ وانگی'),
-  symbol('ٹِک ءُ نشانی');
+import '../../../l10n/app_localizations.dart'; // adjust relative path if needed
 
-  final String label;
-  const NotationCategory(this.label);
+enum NotationCategory {
+  language,
+  abbreviation,
+  source,
+  symbol;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    NotationCategory.language => l10n.notationCategoryLanguage,
+    NotationCategory.abbreviation => l10n.notationCategoryAbbreviation,
+    NotationCategory.source => l10n.notationCategorySource,
+    NotationCategory.symbol => l10n.notationCategorySymbol,
+  };
+}
+
+enum NotationKey {
+  langEnglish,
+  langPersian,
+  langPahlavi,
+  langAvestan,
+  langSanskrit,
+  langSindhi,
+  langGilaki,
+  langOldPersian,
+  langHindi,
+  abbrLike,
+  abbrBc,
+  abbrCm,
+  abbrProverb,
+  sourceBorhanQate,
+  sourceSogdian,
+  sourceShirazi,
+  sourceTabari,
+  symbolAddedWordEnd,
+  symbolAddedMeaningStart,
+  symbolUndefinedBySayad,
 }
 
 class DictionaryNotation {
   final String num;
   final String short;
-  final String long;
+  final NotationKey key;
   final NotationCategory category;
 
   /// True when [short] can also appear as an ordinary Balochi word or syllable
@@ -21,12 +50,35 @@ class DictionaryNotation {
   const DictionaryNotation({
     required this.num,
     required this.short,
-    required this.long,
+    required this.key,
     required this.category,
     this.requiresNotationContext = false,
   });
 
   bool get isSymbol => category == NotationCategory.symbol;
+
+  String localizedLong(AppLocalizations l10n) => switch (key) {
+    NotationKey.langEnglish => l10n.notationLangEnglish,
+    NotationKey.langPersian => l10n.notationLangPersian,
+    NotationKey.langPahlavi => l10n.notationLangPahlavi,
+    NotationKey.langAvestan => l10n.notationLangAvestan,
+    NotationKey.langSanskrit => l10n.notationLangSanskrit,
+    NotationKey.langSindhi => l10n.notationLangSindhi,
+    NotationKey.langGilaki => l10n.notationLangGilaki,
+    NotationKey.langOldPersian => l10n.notationLangOldPersian,
+    NotationKey.langHindi => l10n.notationLangHindi,
+    NotationKey.abbrLike => l10n.notationAbbrLike,
+    NotationKey.abbrBc => l10n.notationAbbrBc,
+    NotationKey.abbrCm => l10n.notationAbbrCm,
+    NotationKey.abbrProverb => l10n.notationAbbrProverb,
+    NotationKey.sourceBorhanQate => l10n.notationSourceBorhanQate,
+    NotationKey.sourceSogdian => l10n.notationSourceSogdian,
+    NotationKey.sourceShirazi => l10n.notationSourceShirazi,
+    NotationKey.sourceTabari => l10n.notationSourceTabari,
+    NotationKey.symbolAddedWordEnd => l10n.notationSymbolAddedWordEnd,
+    NotationKey.symbolAddedMeaningStart => l10n.notationSymbolAddedMeaningStart,
+    NotationKey.symbolUndefinedBySayad => l10n.notationSymbolUndefinedBySayad,
+  };
 }
 
 class DictionaryNotationRegistry {
@@ -36,58 +88,58 @@ class DictionaryNotationRegistry {
     DictionaryNotation(
       num: '۱',
       short: 'انگ',
-      long: 'انگریزی',
+      key: NotationKey.langEnglish,
       category: NotationCategory.language,
     ),
     DictionaryNotation(
       num: '۲',
       short: 'پا',
-      long: 'پارسی',
+      key: NotationKey.langPersian,
       category: NotationCategory.language,
       requiresNotationContext: true,
     ),
     DictionaryNotation(
       num: '۳',
       short: 'پھ',
-      long: 'پھلوی',
+      key: NotationKey.langPahlavi,
       category: NotationCategory.language,
     ),
     DictionaryNotation(
       num: '۴',
       short: 'ستا',
-      long: 'اوستا',
+      key: NotationKey.langAvestan,
       category: NotationCategory.language,
     ),
     DictionaryNotation(
       num: '۵',
       short: 'سن',
-      long: 'سنسکرت',
+      key: NotationKey.langSanskrit,
       category: NotationCategory.language,
       requiresNotationContext: true,
     ),
     DictionaryNotation(
       num: '۶',
       short: 'سند',
-      long: 'سندی',
+      key: NotationKey.langSindhi,
       category: NotationCategory.language,
       requiresNotationContext: true,
     ),
     DictionaryNotation(
       num: '۷',
       short: 'گیل',
-      long: 'گیلککی',
+      key: NotationKey.langGilaki,
       category: NotationCategory.language,
     ),
     DictionaryNotation(
       num: '۸',
       short: 'فب',
-      long: 'فارسی باستان',
+      key: NotationKey.langOldPersian,
       category: NotationCategory.language,
     ),
     DictionaryNotation(
       num: '۹',
       short: 'ھن',
-      long: 'ھندی',
+      key: NotationKey.langHindi,
       category: NotationCategory.language,
     ),
   ];
@@ -96,25 +148,25 @@ class DictionaryNotationRegistry {
     DictionaryNotation(
       num: '۱',
       short: 'اک',
-      long: 'انچوس کہ',
+      key: NotationKey.abbrLike,
       category: NotationCategory.abbreviation,
     ),
     DictionaryNotation(
       num: '۲',
       short: 'پ ک',
-      long: 'پیش چہ کرستانی',
+      key: NotationKey.abbrBc,
       category: NotationCategory.abbreviation,
     ),
     DictionaryNotation(
       num: '۳',
       short: 'س م',
-      long: 'سنٹی میٹر',
+      key: NotationKey.abbrCm,
       category: NotationCategory.abbreviation,
     ),
     DictionaryNotation(
       num: '۴',
       short: 'بَت',
-      long: 'بَتَل',
+      key: NotationKey.abbrProverb,
       category: NotationCategory.abbreviation,
       requiresNotationContext: true,
     ),
@@ -124,25 +176,25 @@ class DictionaryNotationRegistry {
     DictionaryNotation(
       num: '۱',
       short: 'ب۔ق',
-      long: 'برھان قطع: محمد حسین بن خلف تبریزی',
+      key: NotationKey.sourceBorhanQate,
       category: NotationCategory.source,
     ),
     DictionaryNotation(
       num: '۲',
       short: 'سغ',
-      long: 'سفدی',
+      key: NotationKey.sourceSogdian,
       category: NotationCategory.source,
     ),
     DictionaryNotation(
       num: '۳',
       short: 'شیرازی',
-      long: 'گِسی زبان گال کہ چہ ”فرھنگ عامیانہ شیراز“ ءَ حسین امداد ءِ وانگی ”شیراز“ ءِ بزاات ءَ اِنت ،زیرگ بوتگ',
+      key: NotationKey.sourceShirazi,
       category: NotationCategory.source,
     ),
     DictionaryNotation(
       num: '۴',
       short: 'طب',
-      long: 'طبری (واژنامہ طبری)',
+      key: NotationKey.sourceTabari,
       category: NotationCategory.source,
       requiresNotationContext: true,
     ),
@@ -152,19 +204,19 @@ class DictionaryNotationRegistry {
     DictionaryNotation(
       num: '۱',
       short: '★',
-      long: 'گیش کُرتگیں گال ءَ بزانتانی گُڈ سرءَ جنگ بوتگ۔',
+      key: NotationKey.symbolAddedWordEnd,
       category: NotationCategory.symbol,
     ),
     DictionaryNotation(
       num: '۲',
       short: '✷',
-      long: 'گیش کرتگیں بزانتانی بنگیج ءَکارمرز بوتگ۔',
+      key: NotationKey.symbolAddedMeaningStart,
       category: NotationCategory.symbol,
     ),
     DictionaryNotation(
       num: '۳',
       short: '✪',
-      long: 'ھماگال کہ سید ھاشمی ءَ بنشتگ انت بلے بزانت نبشتگ نہ کرتگ انت آیانی گُڈ سرَ اے ٹِک جنگ بوتگ',
+      key: NotationKey.symbolUndefinedBySayad,
       category: NotationCategory.symbol,
     ),
   ];

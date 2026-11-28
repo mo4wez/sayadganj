@@ -107,7 +107,7 @@ class EntryNotationsSection extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                item.category.label,
+                                item.category.localizedLabel(l10n),
                                 style: theme.textTheme.labelMedium?.copyWith(
                                   fontSize: 11,
                                   color: colorScheme.primary,
@@ -115,7 +115,7 @@ class EntryNotationsSection extends StatelessWidget {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                item.long,
+                                item.localizedLong(l10n),
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   color: colorScheme.onSurface,
                                 ),

@@ -710,4 +710,80 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get discoveryPastWeekWordsSubtitle => 'واژه‌های برگزیده ۷ روز اخیر';
+
+  @override
+  String get notationCategoryLanguage => 'زبان';
+
+  @override
+  String get notationCategoryAbbreviation => 'کوته‌نوشت';
+
+  @override
+  String get notationCategorySource => 'منابع و مآخذ';
+
+  @override
+  String get notationCategorySymbol => 'نشانه‌ها و علائم';
+
+  @override
+  String get notationLangEnglish => 'انگلیسی';
+
+  @override
+  String get notationLangPersian => 'فارسی';
+
+  @override
+  String get notationLangPahlavi => 'پهلوی';
+
+  @override
+  String get notationLangAvestan => 'اوستا';
+
+  @override
+  String get notationLangSanskrit => 'سانسکریت';
+
+  @override
+  String get notationLangSindhi => 'سندی';
+
+  @override
+  String get notationLangGilaki => 'گیلکی';
+
+  @override
+  String get notationLangOldPersian => 'فارسی باستان';
+
+  @override
+  String get notationLangHindi => 'هندی';
+
+  @override
+  String get notationAbbrLike => 'چنان‌که / مانندِ';
+
+  @override
+  String get notationAbbrBc => 'پیش از میلاد';
+
+  @override
+  String get notationAbbrCm => 'سانتی‌متر';
+
+  @override
+  String get notationAbbrProverb => 'ضرب‌المثل';
+
+  @override
+  String get notationSourceBorhanQate => 'برهان قاطع: محمدحسین بن خلف تبریزی';
+
+  @override
+  String get notationSourceSogdian => 'سغدی';
+
+  @override
+  String get notationSourceShirazi =>
+      'واژه‌های محلی که از «فرهنگ عامیانه شیراز» تألیف حسین امداد (به معنای شیراز) برگرفته شده‌اند';
+
+  @override
+  String get notationSourceTabari => 'طبری (واژه‌نامه طبری)';
+
+  @override
+  String get notationSymbolAddedWordEnd =>
+      'در پایان معانی واژه‌های افزوده‌شده قرار گرفته است.';
+
+  @override
+  String get notationSymbolAddedMeaningStart =>
+      'در آغاز معانی افزوده‌شده به کار رفته است.';
+
+  @override
+  String get notationSymbolUndefinedBySayad =>
+      'این نشانه در پایان واژه‌هایی قرار گرفته که سید هاشمی آن‌ها را ثبت کرده اما معنایشان را ننوشته است.';
 }

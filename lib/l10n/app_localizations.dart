@@ -1369,6 +1369,150 @@ abstract class AppLocalizations {
   /// In bal, this message translates to:
   /// **'۷ روچ ءِ گچین کتگیں گال'**
   String get discoveryPastWeekWordsSubtitle;
+
+  /// No description provided for @notationCategoryLanguage.
+  ///
+  /// In bal, this message translates to:
+  /// **'زبان'**
+  String get notationCategoryLanguage;
+
+  /// No description provided for @notationCategoryAbbreviation.
+  ///
+  /// In bal, this message translates to:
+  /// **'گْونڈگال'**
+  String get notationCategoryAbbreviation;
+
+  /// No description provided for @notationCategorySource.
+  ///
+  /// In bal, this message translates to:
+  /// **'بُنزہ ءُ وانگی'**
+  String get notationCategorySource;
+
+  /// No description provided for @notationCategorySymbol.
+  ///
+  /// In bal, this message translates to:
+  /// **'ٹِک ءُ نشانی'**
+  String get notationCategorySymbol;
+
+  /// No description provided for @notationLangEnglish.
+  ///
+  /// In bal, this message translates to:
+  /// **'انگریزی'**
+  String get notationLangEnglish;
+
+  /// No description provided for @notationLangPersian.
+  ///
+  /// In bal, this message translates to:
+  /// **'پارسی'**
+  String get notationLangPersian;
+
+  /// No description provided for @notationLangPahlavi.
+  ///
+  /// In bal, this message translates to:
+  /// **'پھلوی'**
+  String get notationLangPahlavi;
+
+  /// No description provided for @notationLangAvestan.
+  ///
+  /// In bal, this message translates to:
+  /// **'اوستا'**
+  String get notationLangAvestan;
+
+  /// No description provided for @notationLangSanskrit.
+  ///
+  /// In bal, this message translates to:
+  /// **'سنسکرت'**
+  String get notationLangSanskrit;
+
+  /// No description provided for @notationLangSindhi.
+  ///
+  /// In bal, this message translates to:
+  /// **'سندی'**
+  String get notationLangSindhi;
+
+  /// No description provided for @notationLangGilaki.
+  ///
+  /// In bal, this message translates to:
+  /// **'گیلککی'**
+  String get notationLangGilaki;
+
+  /// No description provided for @notationLangOldPersian.
+  ///
+  /// In bal, this message translates to:
+  /// **'فارسی باستان'**
+  String get notationLangOldPersian;
+
+  /// No description provided for @notationLangHindi.
+  ///
+  /// In bal, this message translates to:
+  /// **'ھندی'**
+  String get notationLangHindi;
+
+  /// No description provided for @notationAbbrLike.
+  ///
+  /// In bal, this message translates to:
+  /// **'انچوش کہ'**
+  String get notationAbbrLike;
+
+  /// No description provided for @notationAbbrBc.
+  ///
+  /// In bal, this message translates to:
+  /// **'پیش چہ کرستانی'**
+  String get notationAbbrBc;
+
+  /// No description provided for @notationAbbrCm.
+  ///
+  /// In bal, this message translates to:
+  /// **'سنٹی میٹر'**
+  String get notationAbbrCm;
+
+  /// No description provided for @notationAbbrProverb.
+  ///
+  /// In bal, this message translates to:
+  /// **'بَتَل'**
+  String get notationAbbrProverb;
+
+  /// No description provided for @notationSourceBorhanQate.
+  ///
+  /// In bal, this message translates to:
+  /// **'برھان قطع: محمد حسین بن خلف تبریزی'**
+  String get notationSourceBorhanQate;
+
+  /// No description provided for @notationSourceSogdian.
+  ///
+  /// In bal, this message translates to:
+  /// **'سفدی'**
+  String get notationSourceSogdian;
+
+  /// No description provided for @notationSourceShirazi.
+  ///
+  /// In bal, this message translates to:
+  /// **'گِسی زبان گال کہ چہ ”فرھنگ عامیانہ شیراز“ ءَ حسین امداد ءِ وانگی ”شیراز“ ءِ بزانت ءَ اِنت، زیرگ بوتگ'**
+  String get notationSourceShirazi;
+
+  /// No description provided for @notationSourceTabari.
+  ///
+  /// In bal, this message translates to:
+  /// **'طبری (واژنامہ طبری)'**
+  String get notationSourceTabari;
+
+  /// No description provided for @notationSymbolAddedWordEnd.
+  ///
+  /// In bal, this message translates to:
+  /// **'گیش کُرتگیں گال ءِ بزانتانی گُڈسر ءَ جنگ بوتگ۔'**
+  String get notationSymbolAddedWordEnd;
+
+  /// No description provided for @notationSymbolAddedMeaningStart.
+  ///
+  /// In bal, this message translates to:
+  /// **'گیش کرتگیں بزانتانی بنگیج ءَ کارمرز بوتگ۔'**
+  String get notationSymbolAddedMeaningStart;
+
+  /// No description provided for @notationSymbolUndefinedBySayad.
+  ///
+  /// In bal, this message translates to:
+  /// **'ھماگال کہ سید ھاشمی ءَ نبشتگ اَنت بلے بزانت نبشتگ نہ کرتگ اَنت آیانی گُڈسر ءَ اے ٹِک جنگ بوتگ۔'**
+  String get notationSymbolUndefinedBySayad;
 }
 
 class _AppLocalizationsDelegate
