@@ -684,4 +684,30 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get errorInvalidTimeText => 'زمان معتبری وارد کنید';
+
+  @override
+  String get discoveryRichDefinitionsTitle => 'معانی مشروح';
+
+  @override
+  String get discoveryRichDefinitionsSubtitle =>
+      'واژه‌های دارای شرح کامل و جامع';
+
+  @override
+  String get discoveryVocalizedWordsTitle => 'همراه با اعراب';
+
+  @override
+  String get discoveryVocalizedWordsSubtitle =>
+      'با حرکت‌گذاری فتحه، کسره و ضمه';
+
+  @override
+  String get discoveryProverbsAndSourcesTitle => 'ضرب‌المثل و منابع';
+
+  @override
+  String get discoveryProverbsAndSourcesSubtitle => 'شواهد ادبی و ارجاعات';
+
+  @override
+  String get discoveryPastWeekWordsTitle => 'هفته گذشته';
+
+  @override
+  String get discoveryPastWeekWordsSubtitle => 'واژه‌های برگزیده ۷ روز اخیر';
 }

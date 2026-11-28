@@ -683,4 +683,28 @@ class AppLocalizationsBal extends AppLocalizations {
 
   @override
   String get errorInvalidTimeText => 'راستیں وهدے گچین بکن';
+
+  @override
+  String get discoveryRichDefinitionsTitle => 'دراجیں گیشوار';
+
+  @override
+  String get discoveryRichDefinitionsSubtitle => 'سرجم ءُ پُرمانائیں گال';
+
+  @override
+  String get discoveryVocalizedWordsTitle => 'گوں اعراب ءَ';
+
+  @override
+  String get discoveryVocalizedWordsSubtitle => 'زبر، زیر ءُ پیش ءِ همراه ءَ';
+
+  @override
+  String get discoveryProverbsAndSourcesTitle => 'بَتَل ءُ بُنزہ';
+
+  @override
+  String get discoveryProverbsAndSourcesSubtitle => 'ادبی گْونڈگال ءُ ٹِک';
+
+  @override
+  String get discoveryPastWeekWordsTitle => 'گوستگیں ھپتگ';
+
+  @override
+  String get discoveryPastWeekWordsSubtitle => '۷ روچ ءِ گچین کتگیں گال';
 }

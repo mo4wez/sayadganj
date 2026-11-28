@@ -374,5 +374,13 @@
   "cancelTimeAction": "بندگ",
   "timePickerHourLabel": "ساهت",
   "timePickerMinuteLabel": "ملٹ",
-  "errorInvalidTimeText": "راستیں وهدے گچین بکن"
+  "errorInvalidTimeText": "راستیں وهدے گچین بکن",
+  "discoveryRichDefinitionsTitle": "دراجیں گیشوار",
+  "discoveryRichDefinitionsSubtitle": "سرجم ءُ پُرمانائیں گال",
+  "discoveryVocalizedWordsTitle": "گوں اعراب ءَ",
+  "discoveryVocalizedWordsSubtitle": "زبر، زیر ءُ پیش ءِ همراه ءَ",
+  "discoveryProverbsAndSourcesTitle": "بَتَل ءُ بُنزہ",
+  "discoveryProverbsAndSourcesSubtitle": "ادبی گْونڈگال ءُ ٹِک",
+  "discoveryPastWeekWordsTitle": "گوستگیں ھپتگ",
+  "discoveryPastWeekWordsSubtitle": "۷ روچ ءِ گچین کتگیں گال"
 }

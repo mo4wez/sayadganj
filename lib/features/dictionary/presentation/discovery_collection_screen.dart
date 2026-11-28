@@ -24,7 +24,7 @@ class DiscoveryCollectionScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(category.title),
+        title: Text(category.title(context)),
         actions: [
           if (category.supportsRefresh)
             IconButton(
@@ -74,7 +74,7 @@ class DiscoveryCollectionScreen extends ConsumerWidget {
                       Expanded(
                         child: Text(
                           l10n.categorySubtitleWithCount(
-                            category.subtitle,
+                            category.subtitle(context),
                             words.length,
                           ),
                           style: theme.textTheme.labelMedium?.copyWith(

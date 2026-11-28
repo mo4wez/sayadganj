@@ -1321,6 +1321,54 @@ abstract class AppLocalizations {
   /// In bal, this message translates to:
   /// **'راستیں وهدے گچین بکن'**
   String get errorInvalidTimeText;
+
+  /// No description provided for @discoveryRichDefinitionsTitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'دراجیں گیشوار'**
+  String get discoveryRichDefinitionsTitle;
+
+  /// No description provided for @discoveryRichDefinitionsSubtitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'سرجم ءُ پُرمانائیں گال'**
+  String get discoveryRichDefinitionsSubtitle;
+
+  /// No description provided for @discoveryVocalizedWordsTitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'گوں اعراب ءَ'**
+  String get discoveryVocalizedWordsTitle;
+
+  /// No description provided for @discoveryVocalizedWordsSubtitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'زبر، زیر ءُ پیش ءِ همراه ءَ'**
+  String get discoveryVocalizedWordsSubtitle;
+
+  /// No description provided for @discoveryProverbsAndSourcesTitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'بَتَل ءُ بُنزہ'**
+  String get discoveryProverbsAndSourcesTitle;
+
+  /// No description provided for @discoveryProverbsAndSourcesSubtitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'ادبی گْونڈگال ءُ ٹِک'**
+  String get discoveryProverbsAndSourcesSubtitle;
+
+  /// No description provided for @discoveryPastWeekWordsTitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'گوستگیں ھپتگ'**
+  String get discoveryPastWeekWordsTitle;
+
+  /// No description provided for @discoveryPastWeekWordsSubtitle.
+  ///
+  /// In bal, this message translates to:
+  /// **'۷ روچ ءِ گچین کتگیں گال'**
+  String get discoveryPastWeekWordsSubtitle;
 }
 
 class _AppLocalizationsDelegate

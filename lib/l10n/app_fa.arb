@@ -203,5 +203,13 @@
   "cancelTimeAction": "لغو",
   "timePickerHourLabel": "ساعت",
   "timePickerMinuteLabel": "دقیقه",
-  "errorInvalidTimeText": "زمان معتبری وارد کنید"
+  "errorInvalidTimeText": "زمان معتبری وارد کنید",
+  "discoveryRichDefinitionsTitle": "معانی مشروح",
+  "discoveryRichDefinitionsSubtitle": "واژه‌های دارای شرح کامل و جامع",
+  "discoveryVocalizedWordsTitle": "همراه با اعراب",
+  "discoveryVocalizedWordsSubtitle": "با حرکت‌گذاری فتحه، کسره و ضمه",
+  "discoveryProverbsAndSourcesTitle": "ضرب‌المثل و منابع",
+  "discoveryProverbsAndSourcesSubtitle": "شواهد ادبی و ارجاعات",
+  "discoveryPastWeekWordsTitle": "هفته گذشته",
+  "discoveryPastWeekWordsSubtitle": "واژه‌های برگزیده ۷ روز اخیر"
 }
