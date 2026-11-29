@@ -98,34 +98,50 @@ class _FlashcardDeckSectionState extends ConsumerState<FlashcardDeckSection> {
                 ),
                 const SizedBox(height: 14),
 
-                // CarouselSlider 3D Flashcard Deck
-                CarouselSlider.builder(
-                  carouselController: _carouselController,
-                  itemCount: total,
-                  options: CarouselOptions(
-                    height: 210,
-                    viewportFraction: hasMultiple ? 0.85 : 0.92,
-                    enlargeCenterPage: hasMultiple,
-                    enlargeFactor: 0.16,
-                    enableInfiniteScroll: hasMultiple,
-                    onPageChanged: (index, _) {
-                      setState(() => _currentIndex = index);
-                    },
-                  ),
-                  itemBuilder: (context, index, _) {
-                    final isCenter = index == safeIndex;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: FlipWordCard(
-                        word: deck.words[index],
-                        onInactiveTap: isCenter
-                            ? null
-                            : () => _carouselController.animateToPage(
-                                index,
-                                duration: const Duration(milliseconds: 280),
-                                curve: Curves.easeOutCubic,
-                              ),
+                // Responsive CarouselSlider 3D Flashcard Deck
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth;
+                    final double viewportFraction;
+                    if (width >= 820) {
+                      viewportFraction = hasMultiple ? 0.42 : 0.55;
+                    } else if (width >= 560) {
+                      viewportFraction = hasMultiple ? 0.62 : 0.75;
+                    } else {
+                      viewportFraction = hasMultiple ? 0.85 : 0.92;
+                    }
+
+                    return CarouselSlider.builder(
+                      carouselController: _carouselController,
+                      itemCount: total,
+                      options: CarouselOptions(
+                        height: 210,
+                        viewportFraction: viewportFraction,
+                        enlargeCenterPage: hasMultiple,
+                        enlargeFactor: width >= 820 ? 0.12 : 0.16,
+                        enableInfiniteScroll: hasMultiple,
+                        onPageChanged: (index, _) {
+                          setState(() => _currentIndex = index);
+                        },
                       ),
+                      itemBuilder: (context, index, _) {
+                        final isCenter = index == safeIndex;
+                        return Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: width >= 820 ? 8 : 4,
+                          ),
+                          child: FlipWordCard(
+                            word: deck.words[index],
+                            onInactiveTap: isCenter
+                                ? null
+                                : () => _carouselController.animateToPage(
+                                    index,
+                                    duration: const Duration(milliseconds: 280),
+                                    curve: Curves.easeOutCubic,
+                                  ),
+                          ),
+                        );
+                      },
                     );
                   },
                 ),

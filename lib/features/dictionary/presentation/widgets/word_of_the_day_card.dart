@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../providers/featured_carousel_provider.dart';
 import 'featured_word_slide.dart';
@@ -35,6 +36,7 @@ class _WordOfTheDayCardState extends ConsumerState<WordOfTheDayCard> {
   Widget build(BuildContext context) {
     final slidesAsync = ref.watch(featuredCarouselProvider);
     final colorScheme = Theme.of(context).colorScheme;
+    final isWide = MediaQuery.sizeOf(context).width >= 680;
 
     return slidesAsync.when(
       loading: () => const SizedBox.shrink(),
@@ -48,64 +50,88 @@ class _WordOfTheDayCardState extends ConsumerState<WordOfTheDayCard> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: CarouselSlider.builder(
-                carouselController: _carouselController,
-                itemCount: slides.length,
-                options: CarouselOptions(
-                  height: 222,
-                  viewportFraction: hasMultiple ? 1.03 : 1.0,
-                  enlargeCenterPage: hasMultiple,
-                  enlargeFactor: 0.06,
-                  enableInfiniteScroll: hasMultiple,
-                  onPageChanged: (index, _) {
-                    setState(() => _activeIndex = index);
-                  },
-                ),
-                itemBuilder: (context, index, _) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: hasMultiple ? 5 : 0,
-                    ),
-                    child: FeaturedWordSlide(
-                      item: slides[index],
-                      onShuffleLucky: () =>
-                          _shuffleAndJumpToLucky(slides.length),
-                    ),
-                  );
+            CarouselSlider.builder(
+              carouselController: _carouselController,
+              itemCount: slides.length,
+              options: CarouselOptions(
+                height: 222,
+                viewportFraction: 1.0,
+                enlargeCenterPage: false,
+                enableInfiniteScroll: hasMultiple,
+                onPageChanged: (index, _) {
+                  setState(() => _activeIndex = index);
                 },
               ),
+              itemBuilder: (context, index, _) {
+                return FeaturedWordSlide(
+                  item: slides[index],
+                  onShuffleLucky: () => _shuffleAndJumpToLucky(slides.length),
+                );
+              },
             ),
             if (hasMultiple) ...[
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(slides.length, (index) {
-                  final isSelected = index == safeIndex;
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      _carouselController.animateToPage(
-                        index,
-                        duration: const Duration(milliseconds: 240),
-                        curve: Curves.easeOutCubic,
-                      );
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      width: isSelected ? 18 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.outline,
-                        borderRadius: BorderRadius.circular(100),
-                      ),
+                children: [
+                  if (isWide) ...[
+                    IconButton(
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        _carouselController.previousPage(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                        );
+                      },
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 16,
+                      color: colorScheme.onSurfaceVariant,
+                      icon: const Icon(LucideIcons.chevronRight),
                     ),
-                  );
-                }),
+                    const SizedBox(width: 4),
+                  ],
+                  ...List.generate(slides.length, (index) {
+                    final isSelected = index == safeIndex;
+                    return GestureDetector(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        _carouselController.animateToPage(
+                          index,
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                        );
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: isSelected ? 18 : 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? colorScheme.primary
+                              : colorScheme.outline,
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                      ),
+                    );
+                  }),
+                  if (isWide) ...[
+                    const SizedBox(width: 4),
+                    IconButton(
+                      onPressed: () {
+                        HapticFeedback.selectionClick();
+                        _carouselController.nextPage(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                        );
+                      },
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 16,
+                      color: colorScheme.onSurfaceVariant,
+                      icon: const Icon(LucideIcons.chevronLeft),
+                    ),
+                  ],
+                ],
               ),
             ],
           ],
