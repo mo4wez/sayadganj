@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,9 @@ class WordNotificationService {
   WordNotificationService._();
 
   static final WordNotificationService instance = WordNotificationService._();
+
+  static bool get isSupported =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
   static const MethodChannel _rtlChannel = MethodChannel(
     'com.example.sayadganj/rtl_notifications',
@@ -36,7 +40,7 @@ class WordNotificationService {
     required GlobalKey<NavigatorState> navigatorKey,
   }) async {
     _navigatorKey = navigatorKey;
-    if (_initialized) return;
+    if (!isSupported || _initialized) return;
 
     tz_data.initializeTimeZones();
 
@@ -128,6 +132,8 @@ class WordNotificationService {
 
   /// Requests OS notification + Android exact-alarm permissions.
   Future<bool> requestPermission() async {
+    if (!isSupported) return false;
+
     final androidImpl = _plugin
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -166,6 +172,8 @@ class WordNotificationService {
     required int minute,
     Locale locale = const Locale('bal'),
   }) async {
+    if (!isSupported) return;
+
     await cancelAll();
 
     if (Platform.isAndroid) {
@@ -227,6 +235,8 @@ class WordNotificationService {
   }
 
   Future<void> cancelAll() async {
+    if (!isSupported) return;
+
     if (Platform.isAndroid) {
       await _rtlChannel.invokeMethod<void>('cancelAll');
     }
@@ -241,6 +251,10 @@ class WordNotificationService {
     Duration delay = const Duration(seconds: 5),
     Locale locale = const Locale('bal'),
   }) async {
+    if (!isSupported) {
+      return 'یات‌دھانی ایوک ءَ موبائل ءِ سر ءَ کار کنت';
+    }
+
     try {
       final granted = await requestPermission();
       if (!granted) {

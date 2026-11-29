@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_common_ffi.dart';
 
 import '../../features/dictionary/domain/word_entry.dart';
 import '../../features/dictionary/domain/quiz_question.dart';
@@ -42,6 +43,11 @@ class DictionaryDbService {
 
       if (!await File(dbPath).exists()) {
         await _copyAssetTo(dbPath);
+      }
+
+      if (Platform.isWindows || Platform.isLinux) {
+        sqfliteFfiInit();
+        databaseFactory = databaseFactoryFfi;
       }
       return await openDatabase(dbPath, readOnly: true);
     } catch (e) {

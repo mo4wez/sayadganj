@@ -1,8 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:sayadganj/features/dictionary/presentation/widgets/animated_brand_header.dart';
 
+import '../../../core/widgets/responsive_center.dart';
 import '../providers/dictionary_providers.dart';
 import '../providers/paginated_words_provider.dart';
 import '../../../l10n/app_localizations.dart';
@@ -63,6 +65,25 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen>
       _searchFocusNode.unfocus();
     }
     _lastBottomInset = bottomInset;
+  }
+
+  void _focusSearch() {
+    _searchFocusNode.requestFocus();
+    _controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: _controller.text.length,
+    );
+  }
+
+  void _clearOrUnfocusSearch() {
+    if (_controller.text.isNotEmpty) {
+      _controller.clear();
+      ref.read(searchQueryProvider.notifier).clear();
+    } else if (ref.read(selectedLetterProvider) != null) {
+      ref.read(selectedLetterProvider.notifier).clear();
+    } else if (_searchFocusNode.hasFocus) {
+      _searchFocusNode.unfocus();
+    }
   }
 
   void _insertSpecialChar(String char) {
@@ -131,297 +152,331 @@ class _DictionaryScreenState extends ConsumerState<DictionaryScreen>
     final hasSearchQuery = query.trim().isNotEmpty;
     final hasLetterFilter = selectedLetter != null && selectedLetter.isNotEmpty;
     final showSearchTools = _isSearchFocused || query.isNotEmpty;
+    final isRailActive = MediaQuery.sizeOf(context).width >= 800;
 
-    return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ClipRect(
-          child: NestedScrollView(
-            floatHeaderSlivers: true,
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              return [
-                SliverAppBar(
-                  primary: false,
-                  floating: true,
-                  snap: true,
-                  toolbarHeight: 52,
-                  titleSpacing: 16,
-                  elevation: 0,
-                  scrolledUnderElevation: 0,
-                  backgroundColor: theme.scaffoldBackgroundColor,
-                  title: FittedBox(
-                    child: AnimatedBrandHeader(
-                      title: l10n.appTitle,
-                      description: l10n.appDescription,
-                      onTap: () {
-                        if (hasSearchQuery || hasLetterFilter) {
-                          _controller.clear();
-                          ref.read(searchQueryProvider.notifier).clear();
-                          ref.read(selectedLetterProvider.notifier).clear();
-                        }
-                      },
-                    ),
-                  ),
-                ),
-                SliverOverlapAbsorber(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                    context,
-                  ),
-                  sliver: PinnedHeaderSliver(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: AlignmentGeometry.topCenter,
-                          end: AlignmentGeometry.bottomCenter,
-                          colors: [
-                            theme.scaffoldBackgroundColor,
-                            theme.scaffoldBackgroundColor,
-                            theme.scaffoldBackgroundColor.withValues(
-                              alpha: 0.0,
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true):
+            _focusSearch,
+        const SingleActivator(LogicalKeyboardKey.keyF, control: true):
+            _focusSearch,
+        const SingleActivator(LogicalKeyboardKey.escape): _clearOrUnfocusSearch,
+      },
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: ClipRect(
+            child: NestedScrollView(
+              floatHeaderSlivers: true,
+              headerSliverBuilder: (context, innerBoxIsScrolled) {
+                return [
+                  if (!isRailActive)
+                    SliverAppBar(
+                      primary: false,
+                      floating: true,
+                      snap: true,
+                      toolbarHeight: 52,
+                      titleSpacing: 16,
+                      elevation: 0,
+                      scrolledUnderElevation: 0,
+                      backgroundColor: theme.scaffoldBackgroundColor,
+                      title: ResponsiveCenter(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: FittedBox(
+                            child: AnimatedBrandHeader(
+                              title: l10n.appTitle,
+                              description: l10n.appDescription,
+                              onTap: () {
+                                if (hasSearchQuery || hasLetterFilter) {
+                                  _controller.clear();
+                                  ref
+                                      .read(searchQueryProvider.notifier)
+                                      .clear();
+                                  ref
+                                      .read(selectedLetterProvider.notifier)
+                                      .clear();
+                                }
+                              },
                             ),
-                          ],
-                          stops: const [0.0, 0.88, 1.0],
+                          ),
                         ),
                       ),
-                      child: TapRegion(
-                        onTapOutside: (_) {
-                          if (_searchFocusNode.hasFocus) {
-                            _searchFocusNode.unfocus();
-                          }
-                        },
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: SizedBox(
-                                      height: 46,
-                                      child: TextField(
-                                        controller: _controller,
-                                        focusNode: _searchFocusNode,
-                                        textInputAction: TextInputAction.search,
-                                        decoration: InputDecoration(
-                                          hintText: l10n.searchHint,
-                                          filled: true,
-                                          fillColor: colorScheme.surface
-                                              .withValues(alpha: 0.75),
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                horizontal: 14,
-                                                vertical: 0,
-                                              ),
-                                          enabledBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              14,
-                                            ),
-                                            borderSide: BorderSide(
-                                              color: colorScheme.outlineVariant
-                                                  .withValues(alpha: 0.45),
-                                              width: 1,
-                                            ),
-                                          ),
-                                          focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              14,
-                                            ),
-                                            borderSide: BorderSide(
-                                              color: colorScheme.primary
-                                                  .withValues(alpha: 0.55),
-                                              width: 1.2,
-                                            ),
-                                          ),
-                                          prefixIcon: const Icon(
-                                            LucideIcons.search,
-                                            size: 18,
-                                          ),
-                                          suffixIcon: query.isNotEmpty
-                                              ? IconButton(
-                                                  icon: const Icon(
-                                                    LucideIcons.x,
-                                                    size: 17,
-                                                  ),
-                                                  onPressed: () {
-                                                    _controller.clear();
-                                                    ref
-                                                        .read(
-                                                          searchQueryProvider
-                                                              .notifier,
-                                                        )
-                                                        .clear();
-                                                  },
-                                                )
-                                              : null,
-                                        ),
-                                        onChanged: (text) {
-                                          if (text.isNotEmpty &&
-                                              hasLetterFilter) {
-                                            ref
-                                                .read(
-                                                  selectedLetterProvider
-                                                      .notifier,
-                                                )
-                                                .clear();
-                                          }
-                                          ref
-                                              .read(
-                                                searchQueryProvider.notifier,
-                                              )
-                                              .update(text);
-                                        },
-                                        onSubmitted: (text) {
-                                          ref
-                                              .read(
-                                                searchHistoryControllerProvider
-                                                    .notifier,
-                                              )
-                                              .save(text);
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _AlphabetDialButton(
-                                    activeLetter: selectedLetter,
-                                    onTap: () =>
-                                        _openAlphabetDial(selectedLetter),
-                                  ),
-                                ],
+                    ),
+                  SliverOverlapAbsorber(
+                    handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
+                      context,
+                    ),
+                    sliver: PinnedHeaderSliver(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: AlignmentGeometry.topCenter,
+                            end: AlignmentGeometry.bottomCenter,
+                            colors: [
+                              theme.scaffoldBackgroundColor,
+                              theme.scaffoldBackgroundColor,
+                              theme.scaffoldBackgroundColor.withValues(
+                                alpha: 0.0,
                               ),
-                            ),
-                            AnimatedSearchTools(
-                              visible: showSearchTools,
-                              onInsertChar: _insertSpecialChar,
-                            ),
-                            if (!hasSearchQuery && hasLetterFilter)
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  10,
-                                ),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.secondary,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: colorScheme.primary.withValues(
-                                        alpha: 0.3,
-                                      ),
-                                    ),
+                            ],
+                            stops: const [0.0, 0.88, 1.0],
+                          ),
+                        ),
+                        child: ResponsiveCenter(
+                          child: TapRegion(
+                            onTapOutside: (_) {
+                              if (_searchFocusNode.hasFocus) {
+                                _searchFocusNode.unfocus();
+                              }
+                            },
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    isRailActive ? 14 : 4,
+                                    16,
+                                    8,
                                   ),
                                   child: Row(
                                     children: [
-                                      Icon(
-                                        LucideIcons.compass,
-                                        size: 16,
-                                        color: colorScheme.primary,
+                                      Expanded(
+                                        child: SizedBox(
+                                          height: 46,
+                                          child: TextField(
+                                            controller: _controller,
+                                            focusNode: _searchFocusNode,
+                                            textInputAction:
+                                                TextInputAction.search,
+                                            decoration: InputDecoration(
+                                              hintText: l10n.searchHint,
+                                              filled: true,
+                                              fillColor: colorScheme.surface
+                                                  .withValues(alpha: 0.75),
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 14,
+                                                    vertical: 0,
+                                                  ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                                borderSide: BorderSide(
+                                                  color: colorScheme
+                                                      .outlineVariant
+                                                      .withValues(alpha: 0.45),
+                                                  width: 1,
+                                                ),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                                borderSide: BorderSide(
+                                                  color: colorScheme.primary
+                                                      .withValues(alpha: 0.55),
+                                                  width: 1.2,
+                                                ),
+                                              ),
+                                              prefixIcon: const Icon(
+                                                LucideIcons.search,
+                                                size: 18,
+                                              ),
+                                              suffixIcon: query.isNotEmpty
+                                                  ? IconButton(
+                                                      icon: const Icon(
+                                                        LucideIcons.x,
+                                                        size: 17,
+                                                      ),
+                                                      onPressed: () {
+                                                        _controller.clear();
+                                                        ref
+                                                            .read(
+                                                              searchQueryProvider
+                                                                  .notifier,
+                                                            )
+                                                            .clear();
+                                                      },
+                                                    )
+                                                  : null,
+                                            ),
+                                            onChanged: (text) {
+                                              if (text.isNotEmpty &&
+                                                  hasLetterFilter) {
+                                                ref
+                                                    .read(
+                                                      selectedLetterProvider
+                                                          .notifier,
+                                                    )
+                                                    .clear();
+                                              }
+                                              ref
+                                                  .read(
+                                                    searchQueryProvider
+                                                        .notifier,
+                                                  )
+                                                  .update(text);
+                                            },
+                                            onSubmitted: (text) {
+                                              ref
+                                                  .read(
+                                                    searchHistoryControllerProvider
+                                                        .notifier,
+                                                  )
+                                                  .save(text);
+                                            },
+                                          ),
+                                        ),
                                       ),
                                       const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          l10n.wordsStartingWithLetter(
-                                            selectedLetter == 'ا'
-                                                ? 'ا / آ'
-                                                : selectedLetter,
-                                          ),
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                                color: colorScheme.primary,
-                                              ),
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () =>
+                                      _AlphabetDialButton(
+                                        activeLetter: selectedLetter,
+                                        onTap: () =>
                                             _openAlphabetDial(selectedLetter),
-                                        style: TextButton.styleFrom(
-                                          visualDensity: VisualDensity.compact,
-                                          foregroundColor: colorScheme.primary,
-                                        ),
-                                        child: Text(l10n.changeAction),
-                                      ),
-                                      IconButton(
-                                        visualDensity: VisualDensity.compact,
-                                        icon: Icon(
-                                          LucideIcons.x,
-                                          size: 16,
-                                          color: colorScheme.primary,
-                                        ),
-                                        onPressed: () =>
-                                            _handleLetterSelected(null),
                                       ),
                                     ],
                                   ),
                                 ),
-                              ),
-                          ],
+                                AnimatedSearchTools(
+                                  visible: showSearchTools,
+                                  onInsertChar: _insertSpecialChar,
+                                ),
+                                if (!hasSearchQuery && hasLetterFilter)
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      0,
+                                      16,
+                                      10,
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: colorScheme.secondary,
+                                        borderRadius: BorderRadius.circular(14),
+                                        border: Border.all(
+                                          color: colorScheme.primary.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            LucideIcons.compass,
+                                            size: 16,
+                                            color: colorScheme.primary,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              l10n.wordsStartingWithLetter(
+                                                selectedLetter == 'ا'
+                                                    ? 'ا / آ'
+                                                    : selectedLetter,
+                                              ),
+                                              style: theme.textTheme.labelMedium
+                                                  ?.copyWith(
+                                                    color: colorScheme.primary,
+                                                  ),
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: () => _openAlphabetDial(
+                                              selectedLetter,
+                                            ),
+                                            style: TextButton.styleFrom(
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              foregroundColor:
+                                                  colorScheme.primary,
+                                            ),
+                                            child: Text(l10n.changeAction),
+                                          ),
+                                          IconButton(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            icon: Icon(
+                                              LucideIcons.x,
+                                              size: 16,
+                                              color: colorScheme.primary,
+                                            ),
+                                            onPressed: () =>
+                                                _handleLetterSelected(null),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ];
-            },
-            body: hasSearchQuery
-                ? PaginatedWordListView(
-                    useSliverOverlap: true,
-                    asyncState: searchPageAsync,
-                    onLoadMore: () => ref
-                        .read(paginatedSearchWordsProvider.notifier)
-                        .loadMore(),
-                    highlightQuery: query,
-                    scope: scope,
-                    emptyIcon: LucideIcons.searchX,
-                    emptyTitle: l10n.noWordsFoundTitle,
-                    emptySubtitle: l10n.noWordsFoundSearchSubtitle,
-                    onTapWord: (word) {
-                      if (query.trim().isNotEmpty) {
-                        ref
+                ];
+              },
+              body: ResponsiveCenter(
+                child: hasSearchQuery
+                    ? PaginatedWordListView(
+                        useSliverOverlap: true,
+                        asyncState: searchPageAsync,
+                        onLoadMore: () => ref
+                            .read(paginatedSearchWordsProvider.notifier)
+                            .loadMore(),
+                        highlightQuery: query,
+                        scope: scope,
+                        emptyIcon: LucideIcons.searchX,
+                        emptyTitle: l10n.noWordsFoundTitle,
+                        emptySubtitle: l10n.noWordsFoundSearchSubtitle,
+                        onTapWord: (word) {
+                          if (query.trim().isNotEmpty) {
+                            ref
+                                .read(searchHistoryControllerProvider.notifier)
+                                .save(query);
+                          }
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => WordDetailScreen(wordId: word.id),
+                            ),
+                          );
+                        },
+                      )
+                    : hasLetterFilter
+                    ? PaginatedWordListView(
+                        useSliverOverlap: true,
+                        asyncState: letterPageAsync,
+                        onLoadMore: () => ref
+                            .read(paginatedLetterWordsProvider.notifier)
+                            .loadMore(),
+                        emptyIcon: LucideIcons.bookX,
+                        emptyTitle: l10n.noWordsFoundTitle,
+                        emptySubtitle: l10n.noWordsFoundLetterSubtitle,
+                        onTapWord: (word) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => WordDetailScreen(wordId: word.id),
+                            ),
+                          );
+                        },
+                      )
+                    : IdleDictionaryView(
+                        recentAsync: recentAsync,
+                        onSelectTerm: _applyRecentSearch,
+                        onRemoveTerm: (term) => ref
                             .read(searchHistoryControllerProvider.notifier)
-                            .save(query);
-                      }
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => WordDetailScreen(wordId: word.id),
-                        ),
-                      );
-                    },
-                  )
-                : hasLetterFilter
-                ? PaginatedWordListView(
-                    useSliverOverlap: true,
-                    asyncState: letterPageAsync,
-                    onLoadMore: () => ref
-                        .read(paginatedLetterWordsProvider.notifier)
-                        .loadMore(),
-                    emptyIcon: LucideIcons.bookX,
-                    emptyTitle: l10n.noWordsFoundTitle,
-                    emptySubtitle: l10n.noWordsFoundLetterSubtitle,
-                    onTapWord: (word) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => WordDetailScreen(wordId: word.id),
-                        ),
-                      );
-                    },
-                  )
-                : IdleDictionaryView(
-                    recentAsync: recentAsync,
-                    onSelectTerm: _applyRecentSearch,
-                    onRemoveTerm: (term) => ref
-                        .read(searchHistoryControllerProvider.notifier)
-                        .remove(term),
-                    onClearAll: () => ref
-                        .read(searchHistoryControllerProvider.notifier)
-                        .clearAll(),
-                  ),
+                            .remove(term),
+                        onClearAll: () => ref
+                            .read(searchHistoryControllerProvider.notifier)
+                            .clearAll(),
+                      ),
+              ),
+            ),
           ),
         ),
       ),
