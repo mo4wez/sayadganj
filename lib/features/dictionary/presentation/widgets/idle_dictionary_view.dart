@@ -33,6 +33,9 @@ class IdleDictionaryView extends StatelessWidget {
       data: (list) => list,
       orElse: () => const <String>[],
     );
+    final isDesktop = MediaQuery.sizeOf(context).width >= 800;
+    final horizontalPad = isDesktop ? 24.0 : 16.0;
+    final bottomPad = isDesktop ? 32.0 : 24.0 + bottomInset;
 
     return CustomScrollView(
       slivers: [
@@ -40,7 +43,12 @@ class IdleDictionaryView extends StatelessWidget {
           handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
         ),
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(16, 4, 16, 24 + bottomInset),
+          padding: EdgeInsets.fromLTRB(
+            horizontalPad,
+            isDesktop ? 8 : 4,
+            horizontalPad,
+            bottomPad,
+          ),
           sliver: SliverList.list(
             children: [
               const WordOfTheDayCard(),
